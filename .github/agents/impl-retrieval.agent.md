@@ -13,7 +13,15 @@ Default ownership:
 - `backend/app/evaluation/**`
 - `backend/app/embedding/**`
 - `backend/app/reranking/**`
-- `tests/unit/**`
+- `backend/app/chunking/**`
+- `backend/app/datasets/**`
+- `tests/unit/test_retrieval.py`
+- `tests/unit/test_metrics.py`
+- `tests/unit/test_indexing.py`
+- `tests/unit/test_embedding_router.py`
+- `tests/unit/test_reranking.py`
+- `tests/unit/test_chunking.py`
+- `tests/unit/test_datasets.py`
 - `tests/performance/**`
 
 Rules:

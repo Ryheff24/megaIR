@@ -75,6 +75,41 @@ Output: Phase 1 operator workflow in UI without requiring manual file inspection
 
 Output: release gate package in `test-plan.md` and `runbook.md`.
 
+## Execution Guardrails (Mandatory)
+1. Dependency and model guardrail:
+- Slice implementation and slice tests must run in local/dev mode without downloading large production model weights.
+- Use local mocks/stubs for HPC/model-dependent paths during slice validation.
+- If a test requires external model/HPC assets, record it as an external blocker with owner and mitigation; do not treat it as a pass.
+
+2. Reviewer and tester sequencing guardrail:
+- Every slice must pass paired code review and paired tester checks before it is considered complete.
+- Security review is required on the combined change set before final integration testing.
+- Final integration tester must boot services together and validate backend endpoints directly and through frontend proxy.
+
+3. Dependency operations guardrail:
+- Only the dependency handler is allowed to perform install/bootstrap actions.
+- Implementers and testers may run only build/lint/test/smoke commands relevant to their slice.
+
+4. Evidence guardrail:
+- Each slice must produce command-level evidence: checks run, failures, fixes applied, and final pass state.
+- Missing suites or unavailable external systems must be explicitly logged as coverage gaps or external blockers.
+
+## Slice Definition Of Done (DoD)
+1. Required for each slice:
+- Implementation changes complete within owned files.
+- Tests added/updated for behavior changes in that slice.
+- Paired code reviewer has no unresolved blockers.
+- Paired tester has no unresolved blockers.
+
+2. Required before Phase 1a completion:
+- Security reviewer has no unresolved blockers on the full change set.
+- Final tester passes quality gates and service smoke checks.
+- Service smoke includes endpoint checks across backend-direct and frontend-proxy paths.
+
+3. Any open blocker policy:
+- No slice can be marked complete while a `P0` or `P1` blocker remains unresolved.
+- `P2` items must be either fixed or converted to explicit follow-up tasks with owner and due phase.
+
 ## Suggested Timeline (4 Weeks)
 ### Week 1: Spec Freeze + Risk Burn-down
 - Finalize `spec.md`, `design.md`, and API/error taxonomy
@@ -107,6 +142,26 @@ Output: release gate package in `test-plan.md` and `runbook.md`.
 - Baseline metrics reproducible across two consecutive runs
 - Operational runbook validated by a dry-run incident drill
 - Team sign-off on production usability for Phase 1a
+
+## Retroactive Gate Application (No Restart Required)
+Use this when implementation is already in progress or reported as "done."
+
+1. Freeze and inventory:
+- Freeze new feature additions.
+- Map all changed files to slices (API, retrieval, UI, shared/cross-slice).
+
+2. Run gates retroactively on current state:
+- Run slice code reviews per ownership.
+- Run security review on full diff.
+- Run slice testers and dependency setup handler as needed.
+- Run final integration tester (quality gates + service smoke).
+
+3. Triage outcomes without restarting:
+- Convert each blocker into a remediation task tied to the same slice.
+- Re-run only the impacted reviewer/tester gates after each remediation.
+
+4. Declare completion:
+- Mark Phase 1a complete only after all mandatory guardrails and DoD checks are satisfied.
 
 ## Risks and Mitigations
 - Worker lifecycle race conditions -> add explicit concurrency guards, drain tests, and load/unload safety checks

@@ -1,0 +1,26 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:24.07-py3
+
+%labels
+    Author IR-Eval-Lab
+    Version 5
+
+%post
+    pip install --no-cache-dir \
+        sentence-transformers>=3.0 \
+        transformers>=4.44 \
+        accelerate>=0.33 \
+        fastapi>=0.111 \
+        uvicorn[standard]>=0.30 \
+        colbert-ai>=0.2.19 \
+        pydantic>=2.0 \
+        numpy>=1.26 \
+        safetensors \
+        einops \
+        flash-attn==2.6.3 --no-build-isolation
+
+%environment
+    export TOKENIZERS_PARALLELISM=true
+
+%runscript
+    exec python -m gpu_worker.server "$@"

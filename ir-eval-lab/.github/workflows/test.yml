@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Verify shared/ has no non-stdlib imports
+        run: |
+          python -c "
+          import ast
+          ALLOWED = {'dataclasses', 'enum', 'typing', 'pathlib', 'os', 'json'}
+          tree = ast.parse(open('shared/model_registry.py').read())
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Import):
+                  for alias in node.names:
+                      assert alias.name.split('.')[0] in ALLOWED, f'Bad import: {alias.name}'
+              elif isinstance(node, ast.ImportFrom):
+                  if node.module:
+                      assert node.module.split('.')[0] in ALLOWED, f'Bad import: {node.module}'
+          print('shared/model_registry.py: import check passed')
+          "
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run unit tests
+        run: pytest tests/unit -v --tb=short -m "not gpu"
+
+      - name: Run interface tests
+        run: pytest tests/interface -v --tb=short -m "not gpu"

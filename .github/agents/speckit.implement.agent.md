@@ -11,6 +11,11 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Coordination Note
+
+Use this agent only for single-agent execution of `tasks.md`.
+If the active workflow is coordinator-led parallel delivery (planner + impl/reviewer/tester subagents), do not execute this workflow in parallel with coordinator orchestration.
+
 ## Outline
 
 1. Run `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
